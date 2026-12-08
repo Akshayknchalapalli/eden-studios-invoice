@@ -16,9 +16,9 @@ class Images(HTMLParser):
 
 class LogoDeliveryTests(unittest.TestCase):
     def test_all_rendered_logos_match_supplied_artwork(self):
-        logo=ROOT/'dist/eden-studios-logo.jpg'
+        logo=ROOT/'dist/eden-studios-logo.png'
         artwork=logo.read_bytes()
-        self.assertTrue(artwork.startswith(b'\xff\xd8'))
+        self.assertTrue(artwork.startswith(b'\x89PNG\r\n\x1a\n'))
         for name in ['dist/index.html','index.html','dist/Eden-Studios-Invoice.html']:
             html=(ROOT/name).read_text()
             parser=Images();parser.feed(html)
@@ -27,7 +27,7 @@ class LogoDeliveryTests(unittest.TestCase):
                 if name == 'dist/index.html':
                     self.assertEqual(image,logo.name)
                 else:
-                    self.assertTrue(image.startswith('data:image/jpeg;base64,'))
+                    self.assertTrue(image.startswith('data:image/png;base64,'))
                     self.assertEqual(base64.b64decode(image.split(',',1)[1]),artwork)
             self.assertNotIn('>A complete music production studio<',html)
             self.assertNotIn('<span class="brand-mark">E</span>',html)
