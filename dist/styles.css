@@ -47,13 +47,10 @@
  #previewEmpty{min-height:0}
 }
 
-.brand{flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-.workspace-logo{display:block;width:132px;height:auto;max-width:100%}
-.workspace-tagline{color:#fff;font-size:13px;line-height:1.25;font-weight:600}
+.workspace-logo{display:block;width:180px;height:auto;max-width:100%}
 .offline-download{font-size:12px;font-weight:600;text-decoration:none;background:#f2b51c;color:#061a38;padding:10px 14px;border-radius:8px;white-space:nowrap}
 @media(max-width:520px){
- .workspace-logo{width:100px}
- .workspace-tagline{font-size:12px;max-width:155px}
+ .workspace-logo{width:clamp(126px,40vw,166px)}
  .offline-download{font-size:11px;padding:8px;white-space:normal;max-width:105px;margin-left:12px;text-align:center}
 }
 

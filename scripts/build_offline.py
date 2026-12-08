@@ -1,21 +1,21 @@
 """Build a portable offline invoice with no external dependencies."""
 from pathlib import Path
-import base64,re
+import base64
 from build_static_preview import build_static_preview
 root=Path(__file__).resolve().parents[1]
 dist=root/'dist'
 static_css=build_static_preview(dist)
 html=(dist/'index.html').read_text()
-# Both the hosted page and offline downloads carry the same official artwork.
-artwork='data:image/svg+xml;base64,'+base64.b64encode((dist/'eden-logo.svg').read_bytes()).decode()
-html=re.sub(r'(<img\b[^>]*\bdata-studio-artwork[^>]*\bsrc=")[^"]*(")',lambda m:m.group(1)+artwork+m.group(2),html)
-(dist/'index.html').write_text(html)
+# Embed the same artwork that the hosted page loads.
+logo=dist/'eden-studios-logo.jpg'
+artwork='data:image/jpeg;base64,'+base64.b64encode(logo.read_bytes()).decode()
+html=html.replace(f'src="{logo.name}"',f'src="{artwork}"')
 html=html.replace('<link rel="stylesheet" href="invoice-static.css">','<style>'+static_css+'</style>')
 css=(dist/'invoice-fonts.css').read_text()+'\n'+(dist/'styles.css').read_text()+'\n'+(dist/'invoice-layout.css').read_text()
 fit_js=(dist/'preview-fit.js').read_text()
 js=(dist/'invoice-math.js').read_text()+'\n'+(dist/'invoice-renderer.js').read_text()+'\n'+(dist/'app.js').read_text()
-html=html.replace('<link rel="stylesheet" href="invoice-fonts.css">','').replace('<link rel="stylesheet" href="invoice-layout.css?v=studio-tagline-v1">','')
-html=html.replace('<link rel="stylesheet" href="styles.css?v=studio-tagline-v1">','<style>'+css+'</style>')
+html=html.replace('<link rel="stylesheet" href="invoice-fonts.css">','').replace('<link rel="stylesheet" href="invoice-layout.css?v=studio-logo-v5">','')
+html=html.replace('<link rel="stylesheet" href="styles.css?v=studio-logo-v5">','<style>'+css+'</style>')
 html=html.replace('<script src="invoice-math.js" defer></script>','').replace('<script src="preview-fit.js" defer></script>','').replace('<script src="app.js" defer></script>','').replace('<script src="invoice-renderer.js" defer></script>','')
 html=html.replace('<title>Eden Studios • Invoice maker</title>','<title>Eden Studios • Offline HTML invoice</title>')
 html=html.replace('<meta name="theme-color"', '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; connect-src \'none\'; font-src data:; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="theme-color"')
