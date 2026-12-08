@@ -120,9 +120,7 @@ function resizePreview(){
 }
 resizePreview();
 $('zoomIn').onclick=()=>{zoom=Math.min(3,zoom+.5);resizePreview();};$('zoomOut').onclick=()=>{zoom=Math.max(1,zoom-.5);resizePreview();};$('fitBtn').onclick=()=>{zoom=1;resizePreview();};
-function clearInvoice(){if(!confirm('Start a new invoice? Download the current PDF first. This clears the draft on this device.'))return;clearTimeout(saveTimer);inputs.forEach(el=>{el.value='';if(el.type==='checkbox')el.checked=false;});serviceDefinitions.forEach((service,index)=>{$('desc'+service[3]).value='';$('qty'+service[3]).value='1';});$('f_date').value=today();$('f_discount').value='0';$('f_taxrate').value='0';$('f_advance').value='0';zoom=1;cachedPdf=null;$('shareBtn').textContent='Share PDF';resizePreview();sync();saveDraft();$('exportStatus').textContent='';window.scrollTo({top:0,behavior:'smooth'});}
-$('clearBtn').onclick=clearInvoice;
-$('newClientBtn').onclick=clearInvoice;
+$('clearBtn').onclick=()=>{if(!confirm('Start a new invoice? Download the current PDF first. This clears the draft on this device.'))return;clearTimeout(saveTimer);inputs.forEach(el=>{el.value='';if(el.type==='checkbox')el.checked=false;});serviceDefinitions.forEach((service,index)=>{$('desc'+service[3]).value='';$('qty'+service[3]).value='1';});$('f_date').value=today();$('f_discount').value='0';$('f_taxrate').value='0';$('f_advance').value='0';zoom=1;cachedPdf=null;$('shareBtn').textContent='Share PDF';resizePreview();sync();saveDraft();$('exportStatus').textContent='';window.scrollTo({top:0,behavior:'smooth'});};
 function readyToExport(){if(!sync()){$('exportStatus').textContent=currentInvoice.rows.length?$('fitWarning').textContent:'Select at least one service in Step 2 to preview or export an invoice.';$('previewCard').scrollIntoView({behavior:'smooth'});return false;}return true;}
 // Render the live HTML element boxes and text to an export-only canvas. No invoice background image is used.
 async function makePdf(){
@@ -146,7 +144,7 @@ $('downloadBtn').onclick=exportPdf;$('mobileDownload').onclick=exportPdf;
 $('shareBtn').onclick=async()=>{if(!readyToExport())return;try{
  // iOS requires user activation for sharing: prepare first, then ask for a second tap.
  if(!cachedPdf){$('shareBtn').disabled=true;$('exportStatus').textContent='Preparing PDF for sharing…';cachedPdf=await makePdf();$('shareBtn').disabled=false;$('shareBtn').textContent='Share prepared PDF';$('exportStatus').textContent='PDF prepared. Tap Share prepared PDF to open the share sheet.';return;}
- if(navigator.canShare&&navigator.canShare({files:[cachedPdf]})){await navigator.share({files:[cachedPdf],title:'Eden School of Music invoice'});$('exportStatus').textContent='Share sheet closed.';}else{download(cachedPdf);$('exportStatus').textContent='Sharing files is unavailable here. Your PDF has been downloaded instead.';}
+ if(navigator.canShare&&navigator.canShare({files:[cachedPdf]})){await navigator.share({files:[cachedPdf],title:'Eden Studios invoice'});$('exportStatus').textContent='Share sheet closed.';}else{download(cachedPdf);$('exportStatus').textContent='Sharing files is unavailable here. Your PDF has been downloaded instead.';}
  }catch(error){$('exportStatus').textContent=error.name==='AbortError'?'Sharing cancelled. Your draft is still saved.':'Could not share the PDF. Use Download PDF instead.';}finally{$('shareBtn').disabled=false;}};
 $('printBtn').onclick=()=>{if(readyToExport())window.print();};
 

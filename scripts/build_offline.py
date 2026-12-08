@@ -1,23 +1,24 @@
 """Build a portable offline invoice with no external dependencies."""
 from pathlib import Path
-import base64
+import base64,re
 from build_static_preview import build_static_preview
 root=Path(__file__).resolve().parents[1]
 dist=root/'dist'
 static_css=build_static_preview(dist)
 html=(dist/'index.html').read_text()
 # Both the hosted page and offline downloads carry the same official artwork.
-logo=dist/'eden-school-of-music-logo.jpg'
-artwork='data:image/jpeg;base64,'+base64.b64encode(logo.read_bytes()).decode()
-html=html.replace(f'src="{logo.name}"',f'src="{artwork}"')
+artwork='data:image/svg+xml;base64,'+base64.b64encode((dist/'eden-logo.svg').read_bytes()).decode()
+html=re.sub(r'(<img\b[^>]*\bdata-studio-artwork[^>]*\bsrc=")[^"]*(")',lambda m:m.group(1)+artwork+m.group(2),html)
+(dist/'index.html').write_text(html)
 html=html.replace('<link rel="stylesheet" href="invoice-static.css">','<style>'+static_css+'</style>')
 css=(dist/'invoice-fonts.css').read_text()+'\n'+(dist/'styles.css').read_text()+'\n'+(dist/'invoice-layout.css').read_text()
 fit_js=(dist/'preview-fit.js').read_text()
 js=(dist/'invoice-math.js').read_text()+'\n'+(dist/'invoice-renderer.js').read_text()+'\n'+(dist/'app.js').read_text()
-html=html.replace('<link rel="stylesheet" href="invoice-fonts.css">','').replace('<link rel="stylesheet" href="invoice-layout.css?v=school-logo-v2">','')
-html=html.replace('<link rel="stylesheet" href="styles.css?v=school-logo-v2">','<style>'+css+'</style>')
+html=html.replace('<link rel="stylesheet" href="invoice-fonts.css">','').replace('<link rel="stylesheet" href="invoice-layout.css?v=blue-svg-v4">','')
+html=html.replace('<link rel="stylesheet" href="styles.css?v=blue-svg-v4">','<style>'+css+'</style>')
 html=html.replace('<script src="invoice-math.js" defer></script>','').replace('<script src="preview-fit.js" defer></script>','').replace('<script src="app.js" defer></script>','').replace('<script src="invoice-renderer.js" defer></script>','')
-html=html.replace('<title>Eden School of Music • Invoice maker</title>','<title>Eden School of Music • Offline HTML invoice</title>')
+html=html.replace('src="eden-logo-landscape.png"','src="data:image/png;base64,'+base64.b64encode((dist/'eden-logo-landscape.png').read_bytes()).decode()+'"')
+html=html.replace('<title>Eden Studios • Invoice maker</title>','<title>Eden Studios • Offline HTML invoice</title>')
 html=html.replace('<meta name="theme-color"', '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; connect-src \'none\'; font-src data:; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="theme-color"')
 html=html.replace('<a class="offline-download" href="Eden-Studios-Invoice.html" download="Eden-Studios-Invoice.html">Download offline HTML</a>','<span class="badge">Works offline • Single file</span>')
 html=html.replace('Fill in the details. Your invoice updates instantly in the original reference layout below.','No internet or sign-in needed. Fill in the details and save your invoice as a PDF.')

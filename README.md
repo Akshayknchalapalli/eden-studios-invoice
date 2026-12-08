@@ -1,6 +1,6 @@
 # Eden Studios Offline HTML Invoice
 
-The root `index.html` is the complete standalone offline app. The invoice preview is **real HTML/CSS**: an `<article>` with a header, definition lists, customer fields, a semantic service table, notes, totals, terms and footer. All static and entered text is selectable. The only image is the Eden School of Music logo extracted from the supplied PDF and optimized as `dist/eden-school-of-music-logo.jpg` (1064 × 532). There is no full-page invoice background image and no on-screen preview canvas.
+The root `index.html` is the complete standalone offline app. The invoice preview is **real HTML/CSS**: an `<article>` with a header, definition lists, customer fields, a semantic service table, notes, totals, terms and footer. All static and entered text is selectable. The only image is the Eden artwork supplied as a PDF, converted to `dist/eden-logo-landscape.png` (960 × 540). There is no full-page invoice background image and no on-screen preview canvas.
 
 ## Offline use
 
@@ -78,10 +78,30 @@ With no services checked, the preview shows “No services selected” and PDF/p
 
 ## Invoice logo
 
-The app header and invoice preview use the Eden School of Music logo. The offline build embeds the same JPEG, and the PDF export uses the logo from the live invoice layout.
+The top-left header block uses the supplied landscape Eden Studios artwork, rendered from the provided PDF at its native 960 × 540 resolution. It replaces the previous square promotional poster. The display box keeps the artwork's 16:9 aspect ratio; invoice/contact details remain on the right.
 
 ## Current offline download
 
 The hosted page's **Download offline HTML** link serves `dist/Eden-Studios-Invoice.html`, rebuilt together with the root offline file. Both files are identical and self-contained. The workspace header and invoice preview both use the supplied official landscape artwork, embedded directly in the live page and offline HTML to avoid separate image-cache requests. Rebuild after changing artwork; the generator refreshes every `data-studio-artwork` image.
 
 The workspace header displays only the supplied logo, without a repeated studio title or workspace subtitle. Page and invoice header backgrounds use black to match the artwork's existing dark backdrop.
+
+## Transparent SVG logo
+
+`dist/eden-logo.svg` is a genuine vector trace of the supplied artwork's coloured logo and lettering. It contains paths and a tagline shape, without embedded bitmap imagery, photography or a background rectangle. Both the workspace and invoice embed this SVG. The original blue (#061a38) headers are restored, the duplicate title remains removed, and tighter logo bounds make the visible wordmark larger. The original PDF render remains as the tracing reference. `scripts/trace_logo.py` documents the trace and uses Pillow/NumPy only when regenerating the asset.
+
+## Film, SFX and Foley services
+
+Added **Short Film Background Score**, **Sound SFX**, and **Foley Recording** as three independent options. Each has a service-specific pricing description hint, quantity/rate fields, preview checkbox and invoice line. Existing selections and pricing remain associated with their original service keys. The checklist and invoice support all thirteen services; selecting eleven or more uses a compact upper-header layout to provide table space while preserving the notes, totals, terms and footer positions.
+
+## Removed generic background-score service
+
+Removed the standalone **Background score** option from the form, pricing catalogue and invoice checklist. **Short Film Background Score** and **Background Score SFX** remain available as independent services. Twelve service options remain. Pricing inputs retain their original stable slot IDs, so saved quantities/rates for services after the removed option are not reassigned to other services.
+
+## Song making and commercial/audio-book music
+
+Added **Song Making / Tuning** and **Music For TV Ads Audio Books** as independent services, bringing the active catalogue to fourteen. All service labels use initial capitals for each word, retaining TV, MIDI and SFX as acronyms. Stable service/input IDs preserve saved pricing. New services use the same quantity-1 / blank-rate selection defaults and reset-on-uncheck behavior. The compact invoice table supports all fourteen selected lines on A4 while retaining 11 px value text.
+
+## Advance payment and balance due
+
+Step 4 includes **Advance Payment (₹)** above Subtotal. The invoice summary also lists advance paid above Subtotal and retains the full invoice total separately from the highlighted balance due. Balance due = invoice total − advance paid. Service subtotal, discount and GST calculations are unaffected by payments already collected. Blank advance means zero. Negative amounts, more than two decimal places and advances above the invoice total block export with an explanation. Drafts and editable copies preserve the advance input; New invoice resets it to zero. The mobile action bar shows balance due.
