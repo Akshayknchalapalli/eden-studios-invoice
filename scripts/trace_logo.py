@@ -1,7 +1,7 @@
 """Trace the supplied logo's coloured foreground into real SVG paths.
 
 The source is the 960x540 PDF render. Studio photography is excluded by region
-and colour; lettering is traced, not replaced with a font or an embedded bitmap.
+and colour; the wordmark is traced. The tagline is set in HTML.
 """
 from pathlib import Path
 from collections import defaultdict
@@ -56,9 +56,8 @@ if __name__=='__main__':
     r,g,b=image[:,:,0],image[:,:,1],image[:,:,2];y,x=np.indices(r.shape)
     gold=(r>180)&(g>100)&(b<100)&(x>245)&(x<710)&(y>100)&(y<345)
     note=(b>120)&(b>r*1.4)&(b>g*1.2)&(x>350)&(x<605)&(y>100)&(y<345)
-    white=(r>175)&(g>175)&(b>175)&(x>245)&(x<710)&(y>340)&(y<429)
-    svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 465 330" role="img" aria-labelledby="title"><title id="title">Eden Studios — A complete music production studio</title>'
-    svg+='<rect x="8" y="290" width="445" height="30" rx="2" fill="#3c509e"/>'
+    white=(r>175)&(g>175)&(b>175)&(x>245)&(x<710)&(y>340)&(y<390)
+    svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 465 285" role="img" aria-labelledby="title"><title id="title">Eden Studios</title>'
     for mask,colour in [(gold,'#ffb414'),(note,'#3b53a2'),(white,'#ffffff')]:
         svg+='<path fill="'+colour+'" fill-rule="evenodd" d="'+trace(mask)+'"/>'
     svg+='</svg>\n'
